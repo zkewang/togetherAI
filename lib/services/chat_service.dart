@@ -85,12 +85,15 @@ class ChatService extends ChangeNotifier {
 
   // ===== Room 管理 =====
   Future<void> createRoom(String name, List<String> aiIds,
-      {bool isGroup = false, String? directorApiKeyConfigId}) async {
+      {bool isGroup = false,
+      String? directorApiKeyConfigId,
+      int preferredFreeRounds = 3}) async {
     final room = ChatRoom(
       name: name,
       aiIds: aiIds,
       isGroup: isGroup,
       directorApiKeyConfigId: directorApiKeyConfigId,
+      preferredFreeRounds: preferredFreeRounds,
     );
     rooms.add(room);
     await StorageService.saveChatRooms(rooms);
@@ -236,10 +239,12 @@ class ChatService extends ChangeNotifier {
             _findDirectorApiConfig(groupAis);
     if (directorConfig == null) return; // 没有可用配置则结束
 
+    final maxRounds = currentRoom!.preferredFreeRounds;
     for (int round = 0; round < _maxFreeRounds; round++) {
-      // 调用裁判 AI
+      // 调用裁判 AI，传入轮次和用户期望
       final directive =
-          await _callDirector(directorConfig, groupAis, userName);
+          await _callDirector(directorConfig, groupAis, userName,
+              currentRound: round, preferredRounds: maxRounds);
 
       if (directive == null || directive.done || directive.nextNames.isEmpty) {
         break; // 对话自然结束
@@ -334,8 +339,10 @@ $memberList
   Future<_DirectorResult?> _callDirector(
     ApiKeyConfig config,
     List<AiFriend> groupAis,
-    String userName,
-  ) async {
+    String userName, {
+    required int currentRound,
+    required int preferredRounds,
+  }) async {
     // 构建成员列表（含性格，帮助裁判理解每个人的反应倾向）
     final memberList = StringBuffer();
     memberList.writeln('- $userName（真实用户，不能被点名）');
@@ -376,7 +383,7 @@ $memberList
 最近的完整对话：
 $chatLog
 
-你的任务：判断对话是否应该继续，以及谁应该接着说。
+当前是第 ${currentRound + 1} 轮自由对话。用户希望大约进行 $preferredRounds 轮自由对话，请将此作为参考但不要机械遵循——如果对话确实精彩、有争议或有新话题展开，可以超出；如果对话已经没什么新意，即使没到轮数也应该结束。
 
 判断是否继续的依据：
 - 用户的消息是开放性话题（如讨论、求意见、争论）→ 倾向继续
@@ -385,6 +392,7 @@ $chatLog
 - 有人被直接提到或被问到 → 该人应该回应
 - 对话进入了互相附和、重复内容 → 应该结束
 - 所有人都表达了观点，没有新信息 → 应该结束
+- 当前轮次远超用户期望且对话已平稳 → 倾向结束
 
 谁应该发言：
 - 只选那些根据性格和话题真正会想说话的人

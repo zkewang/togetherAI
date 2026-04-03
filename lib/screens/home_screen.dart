@@ -78,6 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final nameController = TextEditingController();
     final selectedIds = <String>{};
     String? selectedDirectorConfigId;
+    int preferredRounds = 3;
 
     showDialog(
       context: context,
@@ -187,6 +188,45 @@ class _HomeScreenState extends State<HomeScreen> {
                         );
                       }),
                     ],
+
+                    // 自由对话轮数设置
+                    if (selectedIds.length >= 2) ...[
+                      const SizedBox(height: 16),
+                      const Text('自由对话轮数',
+                          style: TextStyle(fontSize: 13, color: Colors.grey)),
+                      const Text(
+                          '裁判 AI 会参考此设置，但会根据对话热度灵活调整',
+                          style: TextStyle(fontSize: 11, color: Colors.grey)),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Slider(
+                              value: preferredRounds.toDouble(),
+                              min: 1,
+                              max: 10,
+                              divisions: 9,
+                              label: '$preferredRounds 轮',
+                              onChanged: (v) {
+                                setDialogState(
+                                    () => preferredRounds = v.round());
+                              },
+                            ),
+                          ),
+                          SizedBox(
+                            width: 50,
+                            child: Text(
+                              '$preferredRounds 轮',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -204,6 +244,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         selectedIds.toList(),
                         isGroup: true,
                         directorApiKeyConfigId: selectedDirectorConfigId,
+                        preferredFreeRounds: preferredRounds,
                       );
                       Navigator.pop(ctx);
                     }

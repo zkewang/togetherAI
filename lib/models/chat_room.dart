@@ -5,7 +5,8 @@ class ChatRoom {
   final String name;
   final List<String> aiIds;
   final bool isGroup;
-  final String? directorApiKeyConfigId; // 群聊裁判 AI 使用的 API 配置
+  final String? directorApiKeyConfigId;
+  final int preferredFreeRounds; // 用户期望的自由对话轮数（供裁判参考）
 
   ChatRoom({
     String? id,
@@ -13,6 +14,7 @@ class ChatRoom {
     required this.aiIds,
     this.isGroup = false,
     this.directorApiKeyConfigId,
+    this.preferredFreeRounds = 3,
   }) : id = id ?? const Uuid().v4();
 
   Map<String, dynamic> toJson() {
@@ -22,6 +24,7 @@ class ChatRoom {
       'aiIds': aiIds,
       'isGroup': isGroup,
       'directorApiKeyConfigId': directorApiKeyConfigId,
+      'preferredFreeRounds': preferredFreeRounds,
     };
   }
 
@@ -32,6 +35,7 @@ class ChatRoom {
       aiIds: List<String>.from(json['aiIds']),
       isGroup: json['isGroup'] ?? false,
       directorApiKeyConfigId: json['directorApiKeyConfigId'],
+      preferredFreeRounds: json['preferredFreeRounds'] ?? 3,
     );
   }
 
@@ -41,6 +45,7 @@ class ChatRoom {
     List<String>? aiIds,
     bool? isGroup,
     String? directorApiKeyConfigId,
+    int? preferredFreeRounds,
   }) {
     return ChatRoom(
       id: id ?? this.id,
@@ -49,6 +54,7 @@ class ChatRoom {
       isGroup: isGroup ?? this.isGroup,
       directorApiKeyConfigId:
           directorApiKeyConfigId ?? this.directorApiKeyConfigId,
+      preferredFreeRounds: preferredFreeRounds ?? this.preferredFreeRounds,
     );
   }
 
