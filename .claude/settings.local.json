@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /d/projects/ai-chat-app -type d -not -path */.* -not -path */build/* -not -path */.dart_tool/* -not -path */.idea/*)",
+      "Bash(flutter analyze:*)"
+    ]
+  }
+}
